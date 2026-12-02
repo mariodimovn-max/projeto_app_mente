@@ -1,15 +1,23 @@
+/* Mobile: o shell ocupa exatamente a altura útil da tela e não rola. Só a área de mensagens
+   (.history) rola; o cabeçalho com a profundidade fica fixo no topo e o composer fica sempre
+   visível acima da navegação. No desktop (>= 960px) o shell volta a crescer com o conteúdo. */
 .shell {
   display: flex;
   flex-direction: column;
-  min-height: var(--app-height);
+  height: var(--app-height);
   width: 100%;
+  overflow: hidden;
 }
 
 .mobileHeader {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: var(--space-x) var(--space) calc(var(--space-x) / 2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  /* --aura-tint (definido inline) muda de cor a aura, a barra e o ponto de forma gradual. */
+  transition: --aura-tint 1.4s ease;
 }
 
 .mobileHeaderTop {
@@ -59,24 +67,70 @@
   transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Mesmo tom lilás da aura (ver Aura.module.css), calculado a partir de --aura-tint. */
+@supports (background: color-mix(in oklch, red, blue)) {
+  .mobileDepthBadge {
+    color: color-mix(in oklch, rgba(168, 224, 217, 0.7), rgba(204, 192, 244, 0.75) calc(var(--aura-tint, 0) * 100%));
+  }
+
+  .mobileDepthDot {
+    background: color-mix(in oklch, #7fd0c8, #b4a6ea calc(var(--aura-tint, 0) * 100%));
+    box-shadow: 0 0 8px color-mix(in oklch, #7fd0c8, #b4a6ea calc(var(--aura-tint, 0) * 100%));
+  }
+
+  .mobileDepthBar {
+    background: color-mix(in oklch, rgba(127, 208, 200, 0.14), rgba(180, 166, 234, 0.16) calc(var(--aura-tint, 0) * 100%));
+  }
+
+  .mobileDepthBarFill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, #7fd0c8, #b4a6ea calc(var(--aura-tint, 0) * 100%)),
+      color-mix(in oklch, #3f8f94, #6a5fb8 calc(var(--aura-tint, 0) * 100%))
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileHeader {
+    transition: none;
+  }
+}
+
 .sidebar {
   display: none;
 }
 
 .main {
   flex: 1;
+  /* min-height: 0 deixa o flex item encolher até a altura do shell — sem isso o conteúdo o
+     empurraria para além da tela e a página inteira voltaria a rolar. */
+  min-height: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0 var(--space) calc(var(--nav-height) + var(--space));
+  padding: 0 var(--space) calc(var(--nav-height) + var(--space-x));
+}
+
+/* Com a síntese na tela (cartão alto, fora da área rolável das mensagens), o conjunto inteiro
+   — conversa + síntese — rola dentro de .main; o cabeçalho continua fixo no topo. */
+.mainFlow {
+  overflow-y: auto;
+}
+
+.mainFlow .history {
+  flex: none;
+  overflow: visible;
 }
 
 .history {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-x) 0 var(--space);
   width: 100%;
   max-width: var(--content-max-width);
@@ -140,13 +194,37 @@
   cursor: default;
 }
 
+/* Mobile: o selo vive dentro da área rolável (privacyInHistory) e a cópia abaixo do composer
+   fica escondida; no desktop é o contrário. */
 .privacyFooter {
+  display: none;
   margin-top: var(--space-x);
+}
+
+.privacyInHistory {
+  /* margin-top: auto empurra o selo para o fim da área quando há pouca conversa. */
+  margin-top: auto;
+  padding-top: var(--space-lg);
 }
 
 @media (min-width: 960px) {
   .shell {
     flex-direction: row;
+    height: auto;
+    min-height: var(--app-height);
+    overflow: visible;
+  }
+
+  .main {
+    min-height: auto;
+  }
+
+  .privacyFooter {
+    display: block;
+  }
+
+  .privacyInHistory {
+    display: none;
   }
 
   .mobileHeader {

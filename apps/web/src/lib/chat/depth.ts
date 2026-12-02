@@ -1,14 +1,13 @@
 /**
  * Mecânica de "profundidade" do chat (medidor visual da coluna Aura):
- * a cada troca completa (usuário → resposta da aura), a profundidade sobe,
- * estimulando o usuário a se abrir mais ao longo da sessão.
+ * a cada troca completa (usuário → resposta da aura), a profundidade varia conforme o quanto
+ * a mensagem do usuário indica abertura (ver ./openness) — não pelo número de trocas.
  */
 
 export type DepthLevel = "superficie" | "correntes" | "fundo";
 
 export const MIN_DEPTH = 0;
 export const MAX_DEPTH = 12;
-export const DEPTH_INCREMENT_PER_EXCHANGE = 2;
 
 const LEVEL_LABEL: Record<DepthLevel, string> = {
   superficie: "Superfície",
@@ -40,8 +39,10 @@ export function depthReadingLabel(depth: number): string {
   return `−${depth}m`;
 }
 
-export function nextDepth(depth: number): number {
-  return Math.min(MAX_DEPTH, depth + DEPTH_INCREMENT_PER_EXCHANGE);
+// `delta` vem de `analyzeOpenness(mensagem).depthDelta` (ver ./openness): sobe conforme a
+// abertura da mensagem do usuário, pode recuar um pouco e nunca sai de [MIN_DEPTH, MAX_DEPTH].
+export function nextDepth(depth: number, delta: number): number {
+  return Math.min(MAX_DEPTH, Math.max(MIN_DEPTH, depth + delta));
 }
 
 export function depthFraction(depth: number): number {

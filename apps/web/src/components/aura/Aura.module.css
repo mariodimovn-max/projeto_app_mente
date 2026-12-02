@@ -1,6 +1,10 @@
 .aura {
   position: relative;
   flex: none;
+  /* Percentual de mistura entre o tom original (verde-azulado) e o lilás, derivado de
+     --aura-tint (0 a 1, herdado do contêiner que conhece a profundidade — ver ChatWindow e
+     DepthMeter). Sem --aura-tint definido, vale 0 e a aura fica exatamente como era. */
+  --aura-mix: calc(var(--aura-tint, 0) * 100%);
 }
 
 .glow {
@@ -26,4 +30,30 @@
     inset 0 0 46px rgba(255, 255, 255, 0.28),
     0 0 70px rgba(111, 200, 193, 0.4);
   animation: breathe 7s ease-in-out infinite;
+}
+
+/* Mistura em oklch: o matiz percorre azul até o lilás, em vez de passar por um cinza turvo.
+   Só em navegadores com color-mix — nos demais a aura segue verde-azulada, sem quebrar. */
+@supports (background: color-mix(in oklch, red, blue)) {
+  .glow {
+    background: radial-gradient(
+      circle at 50% 44%,
+      color-mix(in oklch, rgba(111, 200, 193, 0.5), rgba(172, 156, 228, 0.5) var(--aura-mix)),
+      color-mix(in oklch, rgba(58, 138, 143, 0.16), rgba(104, 92, 180, 0.16) var(--aura-mix)) 46%,
+      transparent 72%
+    );
+  }
+
+  .core {
+    background: radial-gradient(
+      circle at 40% 36%,
+      color-mix(in oklch, #d6f4ef, #e9e2f8 var(--aura-mix)),
+      color-mix(in oklch, #6fc8c1, #b4a6ea var(--aura-mix)) 38%,
+      color-mix(in oklch, #2a7276, #5a54a6 var(--aura-mix)) 72%,
+      color-mix(in oklch, #123e42, #2c2964 var(--aura-mix))
+    );
+    box-shadow:
+      inset 0 0 46px rgba(255, 255, 255, 0.28),
+      0 0 70px color-mix(in oklch, rgba(111, 200, 193, 0.4), rgba(172, 156, 228, 0.4) var(--aura-mix));
+  }
 }

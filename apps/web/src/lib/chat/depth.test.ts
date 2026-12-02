@@ -40,14 +40,20 @@ describe("depthLevelLabel e depthLevelHint", () => {
 });
 
 describe("nextDepth", () => {
-  it("incrementa em +2m por troca", () => {
-    expect(nextDepth(0)).toBe(2);
-    expect(nextDepth(4)).toBe(6);
+  it("soma a variação calculada pela abertura da mensagem", () => {
+    expect(nextDepth(0, 2)).toBe(2);
+    expect(nextDepth(4, 3)).toBe(7);
+    expect(nextDepth(4, 0)).toBe(4);
   });
 
-  it("nunca ultrapassa o limite máximo", () => {
-    expect(nextDepth(11)).toBe(MAX_DEPTH);
-    expect(nextDepth(MAX_DEPTH)).toBe(MAX_DEPTH);
+  it("pode recuar quando a variação é negativa", () => {
+    expect(nextDepth(5, -1)).toBe(4);
+  });
+
+  it("nunca sai do intervalo entre o mínimo e o máximo", () => {
+    expect(nextDepth(11, 3)).toBe(MAX_DEPTH);
+    expect(nextDepth(MAX_DEPTH, 1)).toBe(MAX_DEPTH);
+    expect(nextDepth(0, -1)).toBe(0);
   });
 });
 

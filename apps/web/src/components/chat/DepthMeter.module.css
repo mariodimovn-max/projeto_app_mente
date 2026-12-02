@@ -4,6 +4,14 @@
   height: 100%;
   overflow: hidden;
   background: linear-gradient(180deg, #123640 0%, #0c2027 40%, #0a161a 70%, #070f12 100%);
+  /* A aura (filha) herda --aura-tint e muda de cor gradualmente junto com a profundidade. */
+  transition: --aura-tint 1.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    transition: none;
+  }
 }
 
 .label {
