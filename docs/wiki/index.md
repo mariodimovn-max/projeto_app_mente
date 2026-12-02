@@ -7,7 +7,7 @@
 | Tópico | Épico | Status | Quando consultar |
 |---|---|---|---|
 | [auth.md](auth.md) | 1 | completo | Mexendo em login, convite, sessão, RLS de autenticação |
-| [conversa-e-memoria.md](conversa-e-memoria.md) | 2, 3 | completo | Chat, streaming, tom emocional, síntese, memória entre sessões, histórico |
+| [conversa-e-memoria.md](conversa-e-memoria.md) | 2, 3 | completo | Chat, streaming, tom emocional, medidor de profundidade (sinais de abertura), síntese, memória entre sessões, histórico; evolução pós-beta da memória de longo prazo (embeddings) |
 | [insights-e-resumos.md](insights-e-resumos.md) | 4 | completo | Dashboard de indicadores, marcos pessoais, resumos semanal/mensal, PDF |
 | [lgpd-e-privacidade.md](lgpd-e-privacidade.md) | 5 | completo | Exportação de dados, exclusão de conta, auditoria, política de privacidade |
 | [ui-e-navegacao.md](ui-e-navegacao.md) | 4 + ajuste fora do sprint + 6 | completo | Navegação principal, layout da Home, saudação gerada por IA, PWA/instalação no Android (manifest, ícone, service worker, página offline, convite de instalação), áreas seguras, tipografia mínima |

@@ -18,7 +18,7 @@ export function DepthMeter({ depth }: DepthMeterProps) {
   return (
     <div
       className={styles.column}
-      style={{ "--depth-fraction": fraction } as React.CSSProperties}
+      style={{ "--depth-fraction": fraction, "--aura-tint": fraction } as React.CSSProperties}
     >
       <p className={styles.label}>PROFUNDIDADE</p>
 

@@ -13,6 +13,7 @@ import { SynthesisCard } from "@/components/insights/SynthesisCard";
 import { endSession } from "@/lib/actions/endSession";
 import { resumeSession } from "@/lib/actions/resumeSession";
 import { depthFraction, depthLevelLabel, depthReadingLabel, nextDepth } from "@/lib/chat/depth";
+import { analyzeOpenness } from "@/lib/chat/openness";
 import type { ChatMessage, ChatStatus } from "@/types/chat";
 import type { SessionSynthesis } from "@/types/synthesis";
 import styles from "./ChatWindow.module.css";
@@ -202,7 +203,8 @@ export function ChatWindow() {
       dispatch({ type: "stream_done" });
       // A crisis redirect isn't reflective depth — only advance the meter for real exchanges.
       if (!isCrisisResponse) {
-        setDepth((current) => nextDepth(current));
+        const { depthDelta } = analyzeOpenness(text);
+        setDepth((current) => nextDepth(current, depthDelta));
       }
     } catch {
       dispatch({
@@ -308,7 +310,10 @@ export function ChatWindow() {
 
   return (
     <div className={styles.shell}>
-      <header className={styles.mobileHeader}>
+      <header
+        className={styles.mobileHeader}
+        style={{ "--aura-tint": depthFraction(depth) } as React.CSSProperties}
+      >
         <div className={styles.mobileHeaderTop}>
           <div className={styles.mobileHeaderPresence}>
             <Aura size={30} />
@@ -331,7 +336,7 @@ export function ChatWindow() {
         <DepthMeter depth={depth} />
       </aside>
 
-      <div className={styles.main}>
+      <div className={synthesis ? `${styles.main} ${styles.mainFlow}` : styles.main}>
         <div className={styles.history} aria-live="polite">
           {state.messages.length === 0 && hasCheckedResume && (
             <p className={styles.emptyState}>Escreva quando quiser começar.</p>
@@ -341,6 +346,13 @@ export function ChatWindow() {
           ))}
           {isThinking && <ThinkingIndicator />}
           <div ref={historyEndRef} />
+          {/* Mobile: o selo mora no fim da área rolável, logo abaixo do ponto até onde o
+              auto-scroll leva — só aparece quando o usuário rola para baixo, em vez de ocupar
+              espaço fixo ao lado do campo de digitar. O desktop mantém o selo abaixo do
+              composer (privacyFooter); cada layout esconde a cópia do outro via CSS. */}
+          <div className={styles.privacyInHistory}>
+            <PrivacySeal />
+          </div>
         </div>
 
         {state.status === "error" && !synthesis && (

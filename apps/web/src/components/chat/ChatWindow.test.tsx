@@ -179,7 +179,44 @@ describe("ChatWindow", () => {
     expect(screen.getByText("−0m")).toBeInTheDocument();
   });
 
-  it("avança o medidor de profundidade após uma resposta normal", async () => {
+  it("avança o medidor de profundidade quando a mensagem indica abertura", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      createStreamResponse(["Resposta normal."], { "X-Session-Id": "session-1" }) as unknown as Response
+    );
+
+    render(<ChatWindow />);
+    // Duas categorias de abertura (vulnerabilidade + sentimento) = +2m.
+    sendMessage("Tenho medo de decepcionar todo mundo e me sinto sozinho nisso.");
+
+    await waitFor(() => expect(screen.getByText("Resposta normal.")).toBeInTheDocument());
+
+    expect(screen.getByText("−2m")).toBeInTheDocument();
+  });
+
+  it("muda o tom da aura do cabeçalho mobile conforme a profundidade sobe", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      createStreamResponse(["Resposta normal."], { "X-Session-Id": "session-1" }) as unknown as Response
+    );
+
+    const { container } = render(<ChatWindow />);
+    const header = container.querySelector("header") as HTMLElement;
+    expect(Number(header.style.getPropertyValue("--aura-tint"))).toBe(0);
+
+    sendMessage("Tenho medo de decepcionar todo mundo e me sinto sozinho nisso.");
+    await waitFor(() => expect(screen.getByText("Resposta normal.")).toBeInTheDocument());
+
+    // +2m de 12m de profundidade máxima.
+    expect(Number(header.style.getPropertyValue("--aura-tint"))).toBeCloseTo(2 / 12);
+  });
+
+  it("mantém o selo de privacidade dentro da área rolável das mensagens (aparece só ao rolar, no mobile)", () => {
+    const { container } = render(<ChatWindow />);
+    const history = container.querySelector('[aria-live="polite"]') as HTMLElement;
+
+    expect(history.querySelector('a[href="/privacidade"]')).not.toBeNull();
+  });
+
+  it("não avança o medidor quando a mensagem não indica abertura, mesmo com resposta normal", async () => {
     vi.mocked(fetch).mockResolvedValue(
       createStreamResponse(["Resposta normal."], { "X-Session-Id": "session-1" }) as unknown as Response
     );
@@ -189,7 +226,7 @@ describe("ChatWindow", () => {
 
     await waitFor(() => expect(screen.getByText("Resposta normal.")).toBeInTheDocument());
 
-    expect(screen.getByText("−2m")).toBeInTheDocument();
+    expect(screen.getByText("−0m")).toBeInTheDocument();
   });
 
   it("mostra o indicador de pensamento enquanto a resposta está em andamento e some ao chegar o primeiro token, sem bolha vazia duplicada", async () => {
@@ -308,7 +345,7 @@ describe("ChatWindow", () => {
     });
 
     render(<ChatWindow />);
-    sendMessage("Uma mensagem válida de teste.");
+    sendMessage("Tenho medo de falhar e me sinto sozinho nisso.");
     await waitFor(() => expect(screen.getByText("Certo, entendi.")).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: /Encerrar sessão/i }));
@@ -399,7 +436,7 @@ describe("ChatWindow", () => {
 
       render(<ChatWindow />);
       fireEvent.change(screen.getByLabelText(/Sua mensagem/i), {
-        target: { value: "Uma mensagem válida de teste." },
+        target: { value: "Tenho medo de falhar e me sinto sozinho nisso." },
       });
       fireEvent.click(screen.getByRole("button", { name: /Enviar/i }));
       // O envio inteiro (fetch + leitura do stream) é resolvido via microtasks, não
@@ -458,7 +495,7 @@ describe("ChatWindow", () => {
 
       render(<ChatWindow />);
       fireEvent.change(screen.getByLabelText(/Sua mensagem/i), {
-        target: { value: "Primeira mensagem de teste." },
+        target: { value: "Tenho medo de falhar e me sinto sozinho nisso." },
       });
       fireEvent.click(screen.getByRole("button", { name: /Enviar/i }));
       for (let i = 0; i < 10; i += 1) {
@@ -471,7 +508,7 @@ describe("ChatWindow", () => {
 
       // Nova atividade — deve reiniciar a contagem a partir daqui, não da primeira troca.
       fireEvent.change(screen.getByLabelText(/Sua mensagem/i), {
-        target: { value: "Segunda mensagem de teste." },
+        target: { value: "Gostaria que as coisas fossem de outro jeito e percebi que sempre faço isso." },
       });
       fireEvent.click(screen.getByRole("button", { name: /Enviar/i }));
       for (let i = 0; i < 10; i += 1) {

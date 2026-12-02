@@ -74,6 +74,16 @@ textarea {
   border: 0;
 }
 
+/* Tom da aura conforme a profundidade (0 = verde-azulado, 1 = lilás). Registrada como <number>
+   para que a mudança seja interpolada (transition) em vez de saltar; herdável para que a aura,
+   a barra e o ponto do medidor mudem juntos a partir do contêiner que a define. Navegadores sem
+   @property apenas trocam de cor sem animar. */
+@property --aura-tint {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Animações da linguagem visual "Aura" (Direção 1a) — movimento sutil apenas.
    Compartilhadas entre onboarding e chat, por isso globais em vez de escopadas
    a um CSS Module. */
